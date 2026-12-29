@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { accountAction } from "./cuenta/actions";
+import { signIn, signOut } from "./auth/actions";
+import { accountAction, sameAccount } from "./cuenta/actions";
 import { InvalidChange } from "@/lib/domain/workspace";
 import { loadWorkspace, saveChange } from "@/lib/local-workspace";
 import { colors, type Change, type WorkspaceData } from "@/lib/domain/workspace";
@@ -66,6 +67,7 @@ export default function Workspace({ account = false }: { account?: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  const interrupted = useRef<HTMLDialogElement>(null);
   const info = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const section = currentSection(hash, projects);
@@ -119,6 +121,34 @@ export default function Workspace({ account = false }: { account?: boolean }) {
     return () => window.removeEventListener("hashchange", focusHeading);
   }, []);
 
+  useEffect(() => {
+    if (!account) return;
+    const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("focus-a-session") : null;
+    const refresh = () => window.location.reload();
+    let active = true;
+    const check = async () => {
+      if (!userId) return;
+      const valid = await sameAccount(userId).catch(() => null);
+      if (!active) return;
+      if (valid === null) interrupted.current?.showModal();
+      else if (!valid) refresh();
+      else interrupted.current?.close();
+    };
+    const dialog = interrupted.current;
+    dialog?.addEventListener("click", check);
+    window.addEventListener("focus", check);
+    if (channel) channel.onmessage = refresh;
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener("pageshow", restore);
+    return () => {
+      active = false;
+      dialog?.removeEventListener("click", check);
+      window.removeEventListener("focus", check);
+      channel?.close();
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [account, userId]);
+
   async function save(change: Change) {
     const result = account ? await accountAction(userId, change) : await saveChange(change);
     if ("problem" in result) {
@@ -170,6 +200,8 @@ export default function Workspace({ account = false }: { account?: boolean }) {
             <Icon name="right" size={15} />
             <strong>{section.name}</strong>
           </div>
+          {!account && <Link href="/login" className="account-access">Entrar</Link>}
+          {account && <form action={signOut} className="account-access"><button>Cerrar sesión</button></form>}
           <Link href="/ejemplo" className="demo-link" aria-label="Ver ejemplo">
             <Icon name="play" size={17} /><span>Ver ejemplo</span>
           </Link>
@@ -229,6 +261,7 @@ export default function Workspace({ account = false }: { account?: boolean }) {
                 {account ? <>
                   <h2>Cuenta de FocusSuite</h2>
                   <p role="alert">{problem || "No se pudo conectar con Supabase."}</p>
+                  <form action={signIn}><button className="primary">Entrar con Keycloak</button></form>
                   <Link className="alternative" href="/">Abrir espacio local</Link>
                 </> : <>
                 <h2>No se pudo abrir el espacio local</h2>
@@ -257,12 +290,17 @@ export default function Workspace({ account = false }: { account?: boolean }) {
       </main>
 
       {editor && <EditDialog account={account} labels={data.labels} editor={editor} save={save} close={() => setEditor(null)} />}
+      {account && <dialog className="popup session-interrupted" ref={interrupted} onCancel={event => event.preventDefault()}>
+        <h2>No pudimos verificar tu sesión</h2>
+        <p>Revisa tu conexión y vuelve a intentarlo para continuar sin perder el borrador.</p>
+        <button className="primary">Reintentar</button>
+      </dialog>}
       <dialog className="popup" ref={info} aria-labelledby="local-title">
         <h2 id="local-title">{space}</h2>
         {account ? <p>Los cambios se guardan en Supabase con tu cuenta.</p> : <>
         <p>Tus proyectos se guardan solo en este navegador. Quien use este perfil también puede verlos. No se sincronizan con otros dispositivos.</p>
         <p>Si borras los datos del sitio, perderás los proyectos guardados aquí.</p></>}
-        <div className="actions"><Link href={account ? "/" : "/cuenta"}>{account ? "Abrir espacio local" : "Abrir mi cuenta"}</Link><button className="primary" onClick={() => info.current?.close()}>Entendido</button></div>
+        <div className="actions"><Link href={account ? "/" : "/login"}>{account ? "Abrir espacio local" : "Abrir mi cuenta"}</Link><button className="primary" onClick={() => info.current?.close()}>Entendido</button></div>
       </dialog>
     </div>
   );

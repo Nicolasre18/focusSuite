@@ -69,8 +69,8 @@
 **Dependencia.** Completar la tarea 1.5 antes de configurar el entorno integrado. Mantener separadas la verificación local y la de las cuentas.
 
 - [ ] 9.1 Documentar el cliente OIDC de A, los retornos permitidos y el cierre local. Tras revisar y aprobar los cambios de autenticación, comprobar el acceso por Keycloak y el rechazo del registro y acceso local por contraseña.
-- [ ] 9.2 Implementar inicio, retorno PKCE y cierre de sesión. Cubrir con Playwright el retorno cancelado y el nuevo acceso sin mostrar credenciales.
-- [ ] 9.3 Verificar la sesión en páginas privadas y operaciones de servidor. Probar accesos anónimos y escrituras con sesión caducada sin revelar ni alterar datos.
+- [x] 9.2 Implementar inicio, retorno PKCE y cierre de sesión. Cubrir con Playwright el retorno cancelado y el nuevo acceso sin mostrar credenciales.
+- [x] 9.3 Verificar la sesión en páginas privadas y operaciones de servidor. Probar accesos anónimos y escrituras con sesión caducada sin revelar ni alterar datos.
 - [ ] 9.4 Validar en un navegador limpio el paso A → B sin repetir credenciales y documentar la evidencia de sesiones locales separadas.
 - [ ] 9.5 Coordinar y documentar la configuración aprobada de OpenLDAP en lectura, sincronización y grupos de Keycloak. Verificar que dos ingresos de la misma persona conservan una cuenta local y un correo único verificado.
 - [ ] 9.6 Aplicar el control de roles con una fuente fiable. Verificar denegación sin rol y acceso autorizado para usuario y admin.

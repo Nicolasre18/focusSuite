@@ -296,3 +296,10 @@
   .popup .primary { padding-inline: 13px; }
   .actions { gap: 12px; }
 }
+.account-access { margin-left: auto; color: var(--iris); font-weight: 600; white-space: nowrap; }
+.account-access + .demo-link { margin-left: 0; }
+@media (max-width: 480px) {
+  form.account-access + .demo-link { display: none; }
+  .account-access { font-size: 13px; }
+}
+.session-interrupted::backdrop { background: #edf0fa; }

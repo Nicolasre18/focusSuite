@@ -69,7 +69,7 @@ Vitest verifica el ejemplo y las reglas de tareas, selección diaria, periodos d
 
 ## Configuración
 
-La ruta `/` usa IndexedDB. La ruta `/cuenta` usa Supabase y requiere una sesión autorizada de A. Consulta la [guía de conexión](docs/supabase/conexion.md). Para preparar la futura conexión usa `.env` en la raíz de `focusSuite`, con las dos variables públicas de [.env.example](.env.example). La URL y la clave publicable deben corresponder al proyecto de A. Mantén las claves privadas fuera de las variables `NEXT_PUBLIC_*`. El archivo `.env` está excluido de Git.
+La ruta `/` usa IndexedDB. La ruta `/cuenta` usa Supabase y requiere una sesión autorizada de A. Consulta la [guía de conexión](docs/supabase/conexion.md). Para conectar A usa `.env` en la raíz de `focusSuite`, con las dos variables públicas de [.env.example](.env.example). La URL y la clave publicable deben corresponder al proyecto de A. Mantén las claves privadas fuera de las variables `NEXT_PUBLIC_*`. El archivo `.env` está excluido de Git.
 
 ### Propuesta SQL para Supabase
 
@@ -78,8 +78,8 @@ El [esquema inicial](docs/supabase/esquema-inicial.sql) está pensado para ejecu
 - `projects` y `labels` pertenecen a una cuenta de `auth.users`. Cada tarea hereda el propietario del proyecto. Los vínculos de etiquetas y los pasos se guardan en `task_labels` y `checklist_items`.
 - `tasks.selected_day` guarda la selección manual vigente. Los campos opcionales vacíos de fecha, hora y prioridad se representan como `NULL`. Las vistas y el dashboard se calculan a partir de las tareas.
 - `routines` contiene las reglas. Una ocurrencia ocupa una fila en `tasks` y es única por rutina y fecha original. `reminders` contiene los anticipos de cada tarea o rutina. `notifications` registra una entrega por tarea y recordatorio. El SQL no genera ocurrencias ni programa entregas por sí mismo. El cliente puede consultar y marcar avisos como leídos. La inserción queda reservada a la futura operación de entrega que valide el momento previsto.
-- La propuesta de RLS exige una sesión con `app_metadata.provider = keycloak` y `app_metadata.focus_suite_role` igual a `usuario` o `admin`. Es un mapeo propuesto que deberá validarse en la fase de autenticación. La API queda cerrada a cuentas sin esa información. El rol lo debe asignar una fuente de confianza. Ningún rol de aplicación permite consultar proyectos ajenos.
-- Quedan pendientes el flujo de inicio de sesión y las pruebas con cuentas reales. Completar el archivo de entorno no cambia el modo de almacenamiento.
+- La propuesta de RLS exige una sesión con `app_metadata.provider = keycloak` y `app_metadata.focus_suite_role` igual a `usuario` o `admin`. El servidor comprueba los metadatos actuales y los del token. La API queda cerrada a cuentas sin esa información. El rol lo debe asignar una fuente de confianza. Ningún rol de aplicación permite consultar proyectos ajenos.
+- Entra por `/login` con Keycloak. Faltan las pruebas de MFA y SSO con cuentas reales. Completar el archivo de entorno no cambia el modo de almacenamiento.
 
 ## Decisión sobre dependencias
 
